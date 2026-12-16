@@ -68,5 +68,7 @@ config/*.local.yml
 !/docs/assets/blood_age_atlas_age_prediction_summary.csv
 !/docs/assets/blood_age_atlas_cd8_sasp.png
 !/docs/assets/blood_age_atlas_cd8_sasp_summary.tsv
+!/docs/assets/blood_age_atlas_monocyte_age_comparison.png
+!/docs/assets/blood_age_atlas_monocyte_age_comparison.csv
 
 .snakemake/

@@ -97,12 +97,25 @@ share and the sign of the remainder depended on the reference.
 The subject-aware `dream` models and one-visit sensitivity passed technical
 qualification in eight eligible cell populations. They use visit-by-cell-type
 count sums, sex and batch adjustment, and a subject random intercept in the
-primary model. Gene- and pathway-level interpretation awaits scientific
-review. [Design](docs/pseudobulk_de_design.md) · [Workflow and checks](docs/pseudobulk_de.md)
+primary model. [Design](docs/pseudobulk_de_design.md) and [workflow checks](docs/pseudobulk_de.md).
+
+### Non-classical monocytes
+
+![Adjusted age slopes and moderated standard errors for CYBB and AC007032.1](docs/assets/blood_age_atlas_monocyte_age_comparison.png)
+
+**RNA expression and age in annotated non-classical monocytes.** CYBB showed a similar positive association with age in all three analyses. The estimate for AC007032.1 stayed negative. Its slopes at 50 and 100 cells per visit were nearly identical, with a larger standard error at 100 cells.
+
+Points show the adjusted log₂ fold change per decade. Bars extend one moderated standard error on either side of each estimate. The primary analysis used 231 visits from 141 participants. The one-visit analysis used 141 visits from 141 participants, and the 100-cell analysis used 117 visits from 85 participants. All three models adjusted for sex and batch. The primary and 100-cell models included a participant random intercept to account for repeat visits.
+
+These two genes were chosen to illustrate how the estimates respond to the sensitivity analyses. Of the 20 genes selected for review, 19 were estimated at both cutoffs and all 19 kept the same direction. Across all genes estimated at both cutoffs, 7,034 of 8,621 kept the same direction. The table gives the false discovery rate (FDR) within this cell population for each analysis.
+
+GPC5 was filtered out before its slope could be estimated in either sensitivity analysis.
+
+[Aggregate estimates and source fingerprints](docs/assets/blood_age_atlas_monocyte_age_comparison.csv)
 
 ## Figure and analysis provenance
 
-All three figures use `syn49637038` and the
+The figures use `syn49637038` and the
 [one-million-cell](config/blood_age_atlas_1m.yaml) and
 [longitudinal](config/blood_age_atlas_longitudinal.yaml) profiles. The archive
 tables below are generated outputs. The linked aggregates above are the
@@ -121,7 +134,7 @@ SHA-256 for the accepted archive tables:
 - Prediction comparison replay · `9e55549981c1078fd0a9899171f61ec7779ca57f54a7583196ee51a5a5e641b6`
 - Signature association table · `c58e7427afe9beece52ed5b7875fb0ac7733c88ef788c793362c33c026e366b7`
 
-The approved PNGs are preserved from the restoration. Re-render the plots
+The approved PNGs are preserved from the restoration. Re-render the composition, prediction, and CD8 RNA plots
 from the published aggregates without running the models or accessing study
 data. This recreates the quantitative panels, with layout and file bytes
 dependent on the rendering code and Matplotlib runtime. The paired prediction
