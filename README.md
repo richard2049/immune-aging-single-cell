@@ -1,7 +1,8 @@
 # Immune Aging Single-Cell
 
-How does the cellular composition of human blood change with age, and how much
-age information can we recover from single-cell RNA profiles?
+**How do immune-cell composition and gene expression in human peripheral blood
+immune cells vary with age, and how accurately can single-cell RNA profiles
+predict chronological age?**
 
 This project reanalyzes the Blood Age Atlas using a reproducible Snakemake
 workflow. It accounts for repeated blood draws from the same person and
@@ -20,7 +21,7 @@ Eligibility varies by analysis. [Study and data access](docs/real_data.md#blood-
 | --- | --- |
 | Which immune-cell fractions vary with age? | Older age was associated with lower relative MAIT and CD8 T-cell fractions and higher non-classical monocyte and regulatory T-cell fractions. For all four, estimates pointed in the same direction and met a 5% false discovery rate cutoff in both analyses. |
 | How accurately can RNA profiles predict chronological age? | Mean absolute error was 12.64 years per visit in internal evaluation. Folds were grouped by person and scVI learned from the full cohort. The paired comparison with Ridge was uncertain. |
-| Does a senescence-related RNA score vary with age in CD8 T cells? | A pooled nine-gene score had a positive association in the primary and one-visit analyses. The score measures RNA expression and cannot establish cellular senescence or protein secretion. |
+| Does a senescence-related RNA score vary with age in CD8 T cells? | Among 40 signature-by-cell-type tests, a pooled nine-gene SASP-related score showed a positive association with age in both analyses. Specific differences in CD8 subpopulation composition may contribute to this association. The score cannot establish cellular senescence or protein secretion. |
 
 ![Adjusted composition estimates and 95% confidence intervals for ten populations, comparing all eligible visits with one visit per person](docs/assets/blood_age_atlas_composition_effects.png)
 
@@ -57,15 +58,33 @@ and [pseudobulk design](docs/pseudobulk_de_design.md).
 
 ## Run the demo
 
+From the repository root, create the CPU environment and run the PBMC3K
+workflow. Internet access is required for the initial data and model downloads.
+
 ```bash
 conda env create -f environment.yml
 conda activate immune-aging-scvi
 python -m snakemake -s workflows/Snakefile -c 1 --configfile config/demo.yaml
 ```
 
-PBMC3K tests workflow execution. It lacks the participant and age design needed
-for immune-aging inference. See the [runbook](docs/reproducibility.md) for
-Windows and GPU setup, real-data rebuilds, output paths, and validation commands.
+The demo runs quality control, doublet detection, scVI training, clustering,
+and CellTypist annotation. Inspect `results/figures/umap_cell_type.png` and
+`results/tables/cell_type_fractions.csv`.
+
+PBMC3K contains cells from a single donor without usable age metadata.
+The age-dependent analyses therefore produce empty result tables and labelled
+placeholder figures.
+
+Use the [archived full demo run](docs/validation/demo_end_to_end.md#execution)
+as a runtime reference. The duration of the main scVI training step depends
+on the hardware and software environment.
+
+See the [runbook](docs/reproducibility.md) for Windows and optional GPU setup,
+real-data rebuilds, output paths, and validation checks.
+
+To regenerate the three main study figures from published aggregate tables
+without rerunning the models, see
+[Figure and analysis provenance](RESULTS.md#figure-and-analysis-provenance).
 
 ## Documentation and citation
 

@@ -1,37 +1,47 @@
 # Blood Age Atlas results
 
-These findings come from the reviewed, subject-aware analysis of the Terekhova
-et al. Blood Age Atlas. A visit is a blood-sample unit identified by `Tube_id`.
-`Donor_id` identifies the person whose visits may be correlated. `File_name`
-identifies a multiplexed technical library. Results describe this cohort.
+Some participants in the Terekhova et al. Blood Age Atlas provided blood
+at more than one visit. The reviewed analysis accounts for repeated visits
+by linking samples from the same person through `Donor_id`. Each visit
+corresponds to a blood sample identified by `Tube_id`. The field `File_name`
+identifies the multiplexed technical library. These findings describe this cohort.
 [Study](https://pubmed.ncbi.nlm.nih.gov/37963457/) · [Methods](docs/analysis_decisions.md)
 
 ## Immune-cell composition
 
-**Which relative immune-cell fractions are associated with age?** The primary
-binomial GEE adjusts for sex and batch and clusters repeated visits by person.
-It includes 316 eligible visits from 166 people. The denominator contains all
-999,766 retained cells from those visits, including `Other/unresolved` cells.
+**Which relative immune-cell fractions are associated with age?**
+
+Four of the ten populations showed the same direction of association and a
+false discovery rate (FDR) below 0.05 in both the primary and one-visit analyses.
+
+The primary binomial model uses generalized estimating equations (GEE)
+to account for repeated visits within each person and adjusts for sex and batch.
+The 316 eligible visits from 166 people contributed 999,766 cells in total.
+At each visit, the denominator includes all retained cells from that visit,
+including `Other/unresolved` cells.
+
 The one-visit sensitivity uses the earliest eligible visit per person, with
 ties resolved by sample ID. It uses relative cell-count weights and
 person-level robust covariance.
 
-Four of ten populations showed the same direction and FDR below 0.05 in both
-analyses. Their primary adjusted log-odds differences per decade and 95%
-confidence intervals were:
+The table shows the primary estimates and their 95% confidence intervals.
 
-| Population | Estimate | 95% confidence interval |
+| Population | Adjusted log-odds difference per decade | 95% confidence interval |
 | --- | ---: | ---: |
 | MAIT cells | −0.227 | −0.296 to −0.159 |
 | CD8 T cells | −0.076 | −0.127 to −0.026 |
 | Non-classical monocytes | +0.106 | +0.057 to +0.154 |
-| Regulatory T cells | +0.050 | +0.024 to +0.081 |
+| Regulatory T cells | +0.050 | +0.024 to +0.076 |
 
 Classical monocytes and NK cells met the threshold in the primary analysis
-only. Relative fractions can change with the composition of other populations
-and cannot establish changes in absolute abundance. The age coefficient
-compares observations across the cohort and does not identify a within-person
-trajectory or a causal effect.
+only.
+
+**Relative abundance.** Each fraction depends on the other populations
+in the sample. Relative fractions alone cannot establish changes in absolute abundance.
+
+**Age differences.** Each estimate compares the adjusted log odds across
+a ten-year difference in age within this cohort. These comparisons do not
+establish a within-person trajectory or a causal effect.
 
 ![Forest plot of adjusted log-odds per decade for ten immune populations, with primary and one-visit estimates and their 95% confidence intervals](docs/assets/blood_age_atlas_composition_effects.png)
 
@@ -42,9 +52,13 @@ in the source table. [Composition aggregate](docs/assets/blood_age_atlas_composi
 ## Internal chronological age prediction
 
 **How accurately do the RNA-derived features predict visit age within this
-cohort?** Five outer folds keep all visits and cell-type rows from a person
-together. Inner folds also group by person for model selection. Evaluation
-uses one absolute error per held-out visit across 316 visits from 166 people.
+cohort?**
+
+We measured prediction accuracy as the mean absolute error (MAE) across
+316 visits from 166 people. Each held-out visit contributed one absolute
+error. All visits and cell-type rows from a person stayed together in the
+five outer folds. The inner folds also kept each person's visits together for model selection.
+
 The training-age baseline predicts the mean of the training participants’
 median ages in each fold. Held-out age labels are used only to score errors.
 
@@ -58,21 +72,28 @@ The Ridge setting had the lowest overall visit-level MAE among Ridge settings
 evaluated on the same outer folds. The paired mean difference across those
 five folds was **0.13 years** (Ridge minus nested selection, descriptive 95%
 fold-bootstrap interval −0.20 to +0.39). This comparison leaves the performance
-difference uncertain. scVI learned from the full cohort before splitting, so
+difference uncertain.
+
+scVI learned from the full cohort before splitting, so
 this is internal, transductive evaluation. Fully inductive evaluation would
 learn the representation on training participants and test on unseen people.
 
 ![Point plot of visit-level error for nested selection, Ridge, and the training-age baseline, with participant-bootstrap intervals for the first two](docs/assets/blood_age_atlas_age_prediction.png)
 
-The baseline appears as a point estimate. The separate paired comparison is
-in the aggregate table. [Prediction aggregate](docs/assets/blood_age_atlas_age_prediction_summary.csv)
+The published aggregate reports only a point estimate for the baseline.
+It also includes the paired comparison between Ridge and nested selection. [Prediction aggregate](docs/assets/blood_age_atlas_age_prediction_summary.csv)
 
 ## CD8 T-cell RNA signature
 
-**Is the pooled CD8 RNA score associated with age?** The score combines
-normalized, log-transformed expression of nine SASP-related genes in pooled
-CD8 T cells, summarized by visit. This is one selected example from 40
-signature-by-cell-type tests. Both models adjust for sex and batch. The
+**Is the pooled CD8 RNA score associated with age?**
+
+The pooled CD8 T-cell score is one example from 40 signature-by-cell-type
+tests. It summarizes RNA expression for nine genes related to the
+senescence-associated secretory phenotype (SASP). For each visit, we
+averaged normalized, log-transformed expression across these genes and
+the selected CD8 T cells.
+
+Both models adjust for sex and batch. The
 primary GEE accounts for repeat visits within people, and the sensitivity
 uses the prespecified one-visit rule. For one person, the rule selected an
 earlier visit without an eligible CD8 score. A later visit from that person
@@ -94,12 +115,19 @@ share and the sign of the remainder depended on the reference.
 
 ## Pseudobulk differential expression
 
-The subject-aware `dream` models and one-visit sensitivity passed technical
-qualification in eight eligible cell populations. They use visit-by-cell-type
-count sums, sex and batch adjustment, and a subject random intercept in the
-primary model. [Design](docs/pseudobulk_de_design.md) and [workflow checks](docs/pseudobulk_de.md).
+**How does gene expression vary with age within each cell population?**
+
+For each visit, we summed the counts for each gene across cells of the
+same type. The primary `dream` model accounted for repeated visits by including
+a random intercept for each participant.
+
+The primary and one-visit analyses adjusted for sex and batch and passed
+technical checks in eight eligible cell populations. [Design](docs/pseudobulk_de_design.md) and [workflow checks](docs/pseudobulk_de.md).
 
 ### Non-classical monocytes
+
+CYBB and AC007032.1 were chosen to illustrate how the estimated age
+associations respond to the sensitivity analyses.
 
 ![Adjusted age slopes and moderated standard errors for CYBB and AC007032.1](docs/assets/blood_age_atlas_monocyte_age_comparison.png)
 
@@ -107,9 +135,9 @@ primary model. [Design](docs/pseudobulk_de_design.md) and [workflow checks](docs
 
 Points show the adjusted log₂ fold change per decade. Bars extend one moderated standard error on either side of each estimate. The primary analysis used 231 visits from 141 participants. The one-visit analysis used 141 visits from 141 participants, and the 100-cell analysis used 117 visits from 85 participants. All three models adjusted for sex and batch. The primary and 100-cell models included a participant random intercept to account for repeat visits.
 
-These two genes were chosen to illustrate how the estimates respond to the sensitivity analyses. Of the 20 genes selected for review, 19 were estimated at both cutoffs and all 19 kept the same direction. Across all genes estimated at both cutoffs, 7,034 of 8,621 kept the same direction. The table gives the false discovery rate (FDR) within this cell population for each analysis.
+Of the 20 genes selected for review, 19 were estimated at both cutoffs and all 19 kept the same direction. GPC5 was filtered out before its slope could be estimated in either sensitivity analysis.
 
-GPC5 was filtered out before its slope could be estimated in either sensitivity analysis.
+Across all genes estimated at both cutoffs, 7,034 of 8,621 kept the same direction. The table gives the false discovery rate (FDR) within this cell population for each analysis.
 
 [Aggregate estimates and source fingerprints](docs/assets/blood_age_atlas_monocyte_age_comparison.csv)
 
@@ -127,12 +155,15 @@ portable figure inputs.
 | Prediction | `age_pred_metrics.csv` and replayed `age_pred_model_comparison_summary.csv` | [PR 14](https://github.com/richard2049/immune-aging-single-cell/pull/14) | [PR 16](https://github.com/richard2049/immune-aging-single-cell/pull/16) |
 | CD8 RNA | `signature_age_associations.csv` | [Longitudinal workflow requalification](https://github.com/richard2049/immune-aging-single-cell/pull/11) | [PR 17](https://github.com/richard2049/immune-aging-single-cell/pull/17) |
 
-SHA-256 for the accepted archive tables:
+<details>
+<summary>SHA-256 checksums for the accepted archive tables</summary>
 
 - Composition trend table · `f3017dff7ef0a693fcbde69f3c3165c4201d233c0fa1fd8d601bf78e649066b0`
 - Prediction metrics · `3263b494a3dea3279559ea9f6e4ed0ee2b20718d6f2794474d2816ac6fa4af28`
 - Prediction comparison replay · `9e55549981c1078fd0a9899171f61ec7779ca57f54a7583196ee51a5a5e641b6`
 - Signature association table · `c58e7427afe9beece52ed5b7875fb0ac7733c88ef788c793362c33c026e366b7`
+
+</details>
 
 The approved PNGs are preserved from the restoration. Re-render the composition, prediction, and CD8 RNA plots
 from the published aggregates without running the models or accessing study
@@ -147,10 +178,11 @@ python -m src.render_reviewed_figures --out-dir results/reviewed_figure_replay
 
 ## Scientific roadmap
 
-| Question | What it requires |
+| Open question | What it requires |
 | --- | --- |
 | Which pseudobulk signals warrant a biological interpretation? | Review the corrected gene-level models and sensitivity evidence before pathway analysis. |
 | How stable are the composition and annotation findings? | Use current data to prioritize sensitivity checks and refine selected subtype labels with scientific review. |
 | Can the study estimate within-person age effects? | Assess the number, spacing, and age coverage of repeated visits before specifying a model. |
 | How well does prediction generalize to unseen people? | Fully inductive validation requires fold-specific representation learning and substantial computation. |
-| Do the findings replicate or support a SASP-related phenotype? | An independent cohort can address RNA replication. Protein or functional measurements are needed for orthogonal evidence. |
+| Does the association between age and the pooled CD8 T-cell RNA score replicate in an independent cohort? | Calculate the same nine-gene score in a second cohort and compare the direction and magnitude of its association with age. |
+| Does the CD8 T-cell RNA score reflect a SASP-related phenotype? | Compare the RNA score with measurements of protein secretion or with functional assays relevant to the SASP. |
